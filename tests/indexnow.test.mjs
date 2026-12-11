@@ -377,13 +377,11 @@ test('runCli keeps a successful deploy when IndexNow cannot be reached', async (
   assert.match(logs.at(-1), /submitted 1 of 1 sitemap URLs in 1 request \(HTTP 200\)/);
 });
 
-test('deploy:pages submits IndexNow after the release shell is saved', async () => {
+test('deploy:pages publishes the retired archive without pinging IndexNow', async () => {
   const pkg = JSON.parse(await readFile('package.json', 'utf8'));
-  assert.equal(pkg.scripts.indexnow, 'node scripts/indexnow.mjs');
-  const deploy = pkg.scripts['deploy:pages'];
-  const wrangler = deploy.indexOf('wrangler pages deploy');
-  const capture = deploy.indexOf('node scripts/capture-site-shell.mjs');
-  const ping = deploy.lastIndexOf('npm run indexnow');
-  assert.ok(wrangler >= 0 && capture > wrangler && ping > capture);
-  assert.equal(deploy.endsWith('npm run indexnow'), true);
+  assert.equal(pkg.scripts['deploy:pages'], 'npm run deploy:archive');
+  const archive = pkg.scripts['deploy:archive'];
+  assert.match(archive, /build-pages\.mjs --archive/);
+  assert.match(archive, /wrangler pages deploy/);
+  assert.equal(archive.includes('indexnow'), false);
 });
