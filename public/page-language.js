@@ -3,6 +3,8 @@
   var KEY = 'apl-language';
   var language = 'en';
   try { language = localStorage.getItem(KEY) === 'zh' ? 'zh' : 'en'; } catch (error) {}
+  var notice = document.getElementById('archive-notice');
+  if (notice && language === 'zh') notice.textContent = '数据保留在此，但现在已经不再更新了。';
   var template = document.getElementById('page-zh');
   var content = document.getElementById('page-content');
   if (language === 'zh' && template && content) {

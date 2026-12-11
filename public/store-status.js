@@ -45,6 +45,7 @@ function startStoreStatus(doc, fetchImpl, nowFn) {
   const root = doc.querySelector('[data-store-live]');
   if (!root) return;
   const id = root.getAttribute('data-store-id');
+  const archived = globalThis.APP_ARCHIVED === true;
   const origin = globalThis.APP_API_ORIGIN || '';
   const clock = nowFn || (() => Date.now());
   const lang = String(doc.documentElement?.lang || '').startsWith('zh') ? 'zh' : 'en';
@@ -52,13 +53,13 @@ function startStoreStatus(doc, fetchImpl, nowFn) {
   let loading = false;
 
   async function load() {
-    if (loading || doc.hidden) return;
+    if (loading || (!archived && doc.hidden)) return;
     loading = true;
     try {
-      const response = await fetchImpl(`${origin}/api/latest`);
+      const response = await fetchImpl(archived ? '/data/archive/latest.json' : `${origin}/api/latest`);
       if (!response.ok) throw Error('snapshot');
       snapshot = await response.json();
-      renderSnapshot(root, snapshot, id, clock(), lang);
+      renderSnapshot(root, snapshot, id, archived ? snapshot.publishedAt : clock(), lang);
     } catch {
       if (snapshot) renderSnapshot(root, snapshot, id, clock(), lang);
       else {
@@ -76,6 +77,7 @@ function startStoreStatus(doc, fetchImpl, nowFn) {
   }
 
   load();
+  if (archived) return;
   setInterval(tick, REFRESH_MS);
   doc.addEventListener('visibilitychange', () => {
     if (snapshot) renderSnapshot(root, snapshot, id, clock(), lang);

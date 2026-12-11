@@ -1,5 +1,22 @@
 # Operations and verification
 
+## Public archive
+
+On 2026-11-30 the public site became a static Cloudflare Pages archive. Its final
+saved checkpoint is 2026-11-30 09:43:34 Pacific. The local collector and history
+publisher LaunchAgents are disabled.
+
+Use `npm run deploy:archive` to redeploy the frozen website. The manifest and
+snapshot come from `state.local/retired/public`, and the daily files come from
+`state.local/public-history/assets`. A SQLite backup lives at
+`state.local/retired/collection.sqlite3`. If the frozen public files need to be
+recreated, run `node scripts/freeze-history.mjs` against the saved collector
+database and history index.
+
+The former Worker is deployed with `wrangler.retired.jsonc` and has no public
+endpoint, schedule or data bindings. Its D1 database and KV namespace retain
+their existing data. The sections below document the former live system.
+
 ## Verified behavior (2026-10-25)
 
 - Cloudflare endpoint returned HTTP 200 and twelve parsed stores in a bounded initial probe.

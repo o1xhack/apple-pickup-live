@@ -10,10 +10,11 @@
     "build": "node scripts/build.mjs",
     "dev": "wrangler dev --ip 127.0.0.1 --port 17910",
     "test": "node --test tests/*.test.mjs",
-    "deploy": "npm run build && wrangler deploy",
+    "deploy": "wrangler deploy --config wrangler.retired.jsonc",
     "collect": "node collector/runner.mjs",
     "indexnow": "node scripts/indexnow.mjs",
-    "deploy:pages": "npm run build && node scripts/build-pages.mjs && cd pages && wrangler pages deploy ../pages-dist --project-name apple-pickup-live --branch main && cd .. && node scripts/capture-site-shell.mjs && npm run indexnow",
+    "deploy:pages": "npm run deploy:archive",
+    "deploy:archive": "npm run build && node scripts/build-pages.mjs --archive && cd pages && wrangler pages deploy ../pages-dist --project-name apple-pickup-live --branch main",
     "seo:og": "python3 scripts/render-og-image.py",
     "seo:restock": "node scripts/restock-summary.mjs"
   },
